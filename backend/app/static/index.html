@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Browser Automation Assistant</title>
+    <meta name="description" content="AI-driven browser automation using LLM tool calling. Directly controls browser elements in real time.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <i class="fa-solid fa-robot logo-icon"></i>
+                    <div class="glow-ring"></div>
+                </div>
+                <div class="title-meta">
+                    <h1>Browser Automation Assistant</h1>
+                    <p class="subtitle">Direct LLM Tool-Calling Agent Loop</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div id="connection-status" class="status-badge status-loading">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking Backend Status...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Input & Control -->
+            <section class="panel control-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Configuration & Prompt</h2>
+                </div>
+                
+                <div class="panel-body">
+                    <!-- Config Settings -->
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="provider-select">LLM Provider</label>
+                            <div class="select-wrapper">
+                                <select id="provider-select">
+                                    <option value="groq" selected>Groq (Llama)</option>
+                                    <option value="gemini">Gemini (Google)</option>
+                                    <option value="openai">OpenAI (GPT)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <div class="config-item">
+                            <label for="model-select">Model Override</label>
+                            <div class="select-wrapper">
+                                <select id="model-select">
+                                    <!-- Options will be populated or overridden dynamically -->
+                                    <option value="">Use Default Model</option>
+                                    <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+                                    <option value="llama-3.3-70b-specdec">llama-3.3-70b-specdec</option>
+                                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                                    <option value="gpt-4o-mini">gpt-4o-mini</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="headless-container">
+                        <div class="toggle-description">
+                            <span class="toggle-title">Headless Mode</span>
+                            <span class="toggle-subtitle">Run browser without opening a window</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="headless-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <!-- Prompt Textarea -->
+                    <div class="prompt-container">
+                        <label for="prompt-input">Automation Prompt</label>
+                        <div class="textarea-wrapper">
+                            <textarea id="prompt-input" placeholder="What should the browser automation assistant do? Enter a sequence of actions..."></textarea>
+                            <i class="fa-regular fa-keyboard input-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Example Prompt Chips -->
+                    <div class="examples-container">
+                        <span class="examples-title">Suggested Quickstarts</span>
+                        <div class="chips-flex">
+                            <button class="chip" data-prompt="Open https://www.wikipedia.org, type 'Playwright' in the search bar, click the search button, wait for selector '.mw-page-title-main', and take a screenshot.">
+                                <i class="fa-solid fa-search"></i> Wikipedia Search
+                            </button>
+                            <button class="chip" data-prompt="Go to https://news.ycombinator.com, wait for selector '.titleline', take a screenshot named 'hackernews', and tell me what the top post is.">
+                                <i class="fa-solid fa-newspaper"></i> Hacker News Top
+                            </button>
+                            <button class="chip" data-prompt="Open https://example.com, take a screenshot, extract the heading element text, and write a summary.">
+                                <i class="fa-solid fa-arrow-pointer"></i> Simple Page Screenshot
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-wrapper">
+                        <button id="execute-btn" class="btn btn-primary">
+                            <span class="btn-text">Execute Automation</span>
+                            <span class="btn-glow"></span>
+                            <i class="fa-solid fa-play btn-icon"></i>
+                        </button>
+                        
+                        <button id="abort-btn" class="btn btn-secondary" disabled>
+                            <span>Stop Action</span>
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Execution logs and screenshots -->
+            <section class="panel monitor-panel">
+                <!-- Tab Headers -->
+                <div class="panel-header tab-header">
+                    <button class="tab-btn active" data-tab="console"><i class="fa-solid fa-terminal"></i> Live Terminal</button>
+                    <button class="tab-btn" data-tab="screenshots"><i class="fa-solid fa-image"></i> Captured Visuals (<span id="screenshot-count">0</span>)</button>
+                </div>
+
+                <div class="panel-body tab-content-container">
+                    <!-- Tab Content: Live Logs -->
+                    <div id="console-tab" class="tab-content active">
+                        <div class="console-wrapper">
+                            <div class="console-header">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                                <span class="console-title">agent@playwright-mcp:~</span>
+                                <button id="clear-console" title="Clear logs"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                            <div id="console-logs" class="console-body">
+                                <div class="system-line">Ready. Enter a prompt and click "Execute Automation".</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Screenshots Gallery -->
+                    <div id="screenshots-tab" class="tab-content">
+                        <div id="screenshots-gallery" class="gallery-grid">
+                            <div class="empty-gallery">
+                                <i class="fa-regular fa-image empty-icon"></i>
+                                <p>No screenshots taken yet.</p>
+                                <span class="helper-text">Add 'take a screenshot' in your prompt.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Final Summary Output -->
+        <footer id="summary-section" class="summary-card hidden">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-clipboard-check text-success"></i> Automation Result</h3>
+                <button id="close-summary" class="close-btn">&times;</button>
+            </div>
+            <div class="card-body">
+                <div id="summary-output" class="summary-text">
+                    <!-- Dynamic summary goes here -->
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Fullscreen Lightbox Modal for Screenshots -->
+    <div id="lightbox-modal" class="lightbox hidden">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" class="lightbox-content" src="" alt="Enlarged screenshot">
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
